@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172b4d">
+<title>値下げタイミング判定ナビ</title>
+<style>
+:root{--navy:#172b4d;--blue:#2864dc;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--bg:#f4f7fb;--green:#087f5b;--amber:#a15c00;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;line-height:1.6}
+header{background:linear-gradient(130deg,#172b4d,#284d7d);color:#fff;padding:26px 18px 30px}
+.wrap{max-width:980px;margin:auto;padding:0 16px}header .wrap{padding:0 16px}
+.eyebrow{font-size:12px;letter-spacing:.12em;opacity:.8;font-weight:700}h1{font-size:clamp(24px,5vw,34px);line-height:1.25;margin:8px 0}header p{margin:8px 0 0;color:#dbeafe;font-size:14px}
+main{padding:22px 0 48px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 18px #1e293b08}
+h2{font-size:18px;margin:0 0 16px}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.input-wrap{position:relative}
+input[type=number]{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px 42px 12px 12px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+input:focus{outline:3px solid #bfdbfe;border-color:var(--blue)}.unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;pointer-events:none}
+.help{font-size:11px;color:var(--muted);margin-top:4px}.range-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700}.range-row output{color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--blue);margin:12px 0 4px}
+.range-block{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:#fff}.secondary{background:#edf2f8;color:var(--navy)}button:active{transform:translateY(1px)}
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.actions button{flex:1}
+.result{background:#f8fbff;border:1px solid #d9e6fb;border-radius:14px;padding:18px}
+.result-kicker{font-size:12px;color:var(--muted);font-weight:700}.price{font-size:clamp(34px,7vw,46px);font-weight:800;letter-spacing:-.04em;color:var(--navy);line-height:1.2;margin:4px 0}
+.price small{font-size:16px;letter-spacing:0}.discount{display:inline-block;background:#e7f0ff;color:#1d4ed8;padding:5px 10px;border-radius:99px;font-size:13px;font-weight:800}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.metric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}.metric span{display:block;font-size:11px;color:var(--muted)}.metric strong{font-size:18px}
+.note{font-size:12px;color:var(--muted);margin:12px 0 0}.warning{display:none;margin-top:12px;padding:10px 12px;background:#fff4e5;color:#854d0e;border-radius:9px;font-size:12px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}.scenario-title{font-size:14px;font-weight:800;margin:0 0 10px}
+.scenarios{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.scenario{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center}.scenario b{display:block;font-size:17px}.scenario small{font-size:10px;color:var(--muted)}
+.sim{margin-top:16px}.sim-head{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}.sim-head output{color:var(--blue)}
+footer{font-size:11px;color:var(--muted);text-align:center;padding:0 16px 26px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.panel{padding:17px}.field-grid{gap:12px}.wrap{padding:0 13px}}
+@media(max-width:380px){.field-grid{grid-template-columns:1fr}.metrics{gap:7px}.metric strong{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">STORE MANAGER TOOL</div><h1>値下げタイミング判定ナビ</h1><p>利益を守りながら、売れ残りを減らす。数字を入れるだけで値下げの目安を試算します。</p></div></header>
+<main class="wrap">
+<div class="layout">
+<section class="panel">
+<h2>商品情報を入力</h2>
+<div class="field-grid">
+<div><label for="cost">商品の原価</label><div class="input-wrap"><input id="cost" type="number" min="0" step="1" value="180" inputmode="decimal"><span class="unit">円</span></div></div>
+<div><label for="price">現在の販売価格</label><div class="input-wrap"><input id="price" type="number" min="1" step="1" value="398" inputmode="decimal"><span class="unit">円</span></div></div>
+<div><label for="stock">現在の在庫数</label><div class="input-wrap"><input id="stock" type="number" min="0" step="1" value="48" inputmode="numeric"><span class="unit">個</span></div></div>
+<div><label for="daily">1日あたりの販売数</label><div class="input-wrap"><input id="daily" type="number" min="0" step=".1" value="6" inputmode="decimal"><span class="unit">個/日</span></div><div class="help">直近1週間などの平均で入力</div></div>
+<div><label for="days">販売期限までの日数</label><div class="input-wrap"><input id="days" type="number" min="0" step="1" value="4" inputmode="numeric"><span class="unit">日</span></div><div class="help">期限当日までの日数</div></div>
+</div>
+<div class="range-block"><div class="range-row"><label for="margin">確保したい最低粗利率</label><output id="marginOut">20%</output></div><input id="margin" type="range" min="0" max="60" step="1" value="20"><div class="help">この粗利率を下回らない価格を、値下げの下限目安にします。</div></div>
+<div class="actions"><button class="primary" id="recalc">もう一度計算する</button><button class="secondary" id="reset" type="button">初期値に戻す</button></div>
+</section>
+<section class="panel" aria-live="polite">
+<h2>おすすめの値下げ目安</h2>
+<div class="result">
+<div class="result-kicker">おすすめ販売価格</div>
+<div class="price" id="recommendedPrice">—<small> 円</small></div>
+<div class="discount" id="discountBadge">値下げ —%</div>
+<div class="metrics">
+<div class="metric"><span>1個あたり粗利益</span><strong id="profit">—</strong></div>
+<div class="metric"><span>値下げ後の粗利率</span><strong id="actualMargin">—</strong></div>
+<div class="metric"><span>在庫消化に必要な日数</span><strong id="coverage">—</strong></div>
+<div class="metric"><span>期限までに売れる見込み</span><strong id="sellout">—</strong></div>
+</div>
+<div class="warning" id="warning"></div>
+<p class="note" id="reason">商品情報を入力すると、ここに判定理由が表示されます。</p>
+</div>
+<hr>
+<p class="scenario-title">値下げ幅ごとの価格比較</p>
+<div class="scenarios" id="scenarios"></div>
+<div class="sim">
+<div class="range-row"><label for="custom">自分で値下げ率を試す</label><output id="customOut">10%</output></div>
+<input id="custom" type="range" min="0" max="80" step="1" value="10">
+<div class="metrics">
+<div class="metric"><span>試算販売価格</span><strong id="customPrice">—</strong></div>
+<div class="metric"><span>1個あたり粗利益</span><strong id="customProfit">—</strong></div>
+</div>
+<p class="note" id="customNote"></p>
+</div>
+</section>
+</div>
+</main>
+<footer>この結果は入力値に基づく簡易シミュレーションです。実際の売れ行き・廃棄ロス・値下げルールを確認してご利用ください。</footer>
+<script>
+const $=id=>document.getElementById(id);
+const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+const num=id=>Math.max(0,Number($(id).value)||0);
+const initial={cost:180,price:398,stock:48,daily:6,days:4,margin:20,custom:10};
+function calculate(){
+ const cost=num('cost'),price=num('price'),stock=num('stock'),daily=num('daily'),days=num('days'),margin=num('margin')/100;
+ $('marginOut').textContent=Math.round(margin*100)+'%';
+ const valid=price>0&&cost>=0;
+ const floor=valid?cost/(1-margin):0;
+ const maxDiscount=valid?Math.max(0,Math.min(100,(1-floor/price)*100)):0;
+ const coverage=daily>0?stock/daily:(stock===0?0:Infinity);
+ const expected=daily*days;
+ const ratio=expected>0?stock/expected:(stock>0?Infinity:0);
+ let desired=0,why='';
+ if(!valid){why='販売価格は1円以上を入力してください。';}
+ else if(stock===0){why='在庫がありません。値下げは不要です。';}
+ else if(days===0){desired=maxDiscount;why='販売期限が当日のため、利益下限を守れる範囲で最大の値下げを提案します。';}
+ else if(ratio<=0.8){desired=0;why='現在の販売ペースで期限内に売り切れる見込みです。まずは通常価格を維持しましょう。';}
+ else if(ratio<=1.2){desired=Math.min(5,maxDiscount);why='在庫と販売ペースはほぼ均衡。小幅な値下げで動きを確認する段階です。';}
+ else if(ratio<=2){desired=Math.min(10,maxDiscount);why='期限までの販売見込みを在庫が上回っています。早めの小幅値下げを検討しましょう。';}
+ else if(ratio<=3){desired=Math.min(20,maxDiscount);why='在庫が販売見込みの約2〜3倍あります。値下げ幅を広げて販売速度を上げる目安です。';}
+ else {desired=Math.min(30,maxDiscount);why='在庫過多の状態です。段階的な値下げや売場変更も組み合わせて売り切りを目指しましょう。';}
+ const recPrice=valid?Math.max(floor,price*(1-desired/100)):0;
+ const actualDiscount=valid?Math.max(0,(1-recPrice/price)*100):0;
+ const profit=recPrice-cost,actual=recPrice>0?profit/recPrice*100:0;
+ $('recommendedPrice').innerHTML=valid?yen(recPrice)+'<small> 円</small>':'入力を確認';
+ $('discountBadge').textContent='値下げ '+actualDiscount.toFixed(1)+'%';
+ $('profit').textContent=yen(profit);$('actualMargin').textContent=actual.toFixed(1)+'%';
+ $('coverage').textContent=Number.isFinite(coverage)?coverage.toFixed(1)+'日':'算出不可';
+ $('sellout').textContent=stock===0?'在庫なし':(expected>=stock?'売り切り圏内':'約'+Math.min(100,expected/stock*100).toFixed(0)+'%');
+ $('reason').textContent=why;
+ const warning=$('warning');
+ if(!valid){warning.style.display='block';warning.textContent='販売価格を1円以上にしてください。';}
+ else if(maxDiscount<=0&&price>0){warning.style.display='block';warning.textContent='現在価格では設定した最低粗利率を確保できません。原価・価格・粗利率を見直してください。';}
+ else if(desired>0&&desired>=maxDiscount-0.01){warning.style.display='block';warning.textContent='利益を確保できる値下げ上限に達しています。これ以上の値下げでは最低粗利率を下回ります。';}
+ else{warning.style.display='none';}
+ const levels=[5,10,20];
+ $('scenarios').innerHTML=levels.map(p=>{const actualP=Math.min(p,maxDiscount),v=price*(1-actualP/100),pr=v-cost;return '<div class="scenario"><small>'+p+'%値下げ</small><b>'+yen(v)+'</b><small>粗利益 '+yen(pr)+'</small></div>';}).join('');
+ updateCustom(cost,price,maxDiscount);
+}
+function updateCustom(cost=num('cost'),price=num('price),maxDiscount=0){
+ const pct=num('custom');$('customOut').textContent=pct+'%';
+ const v=price>0?price*(1-pct/100):0,pr=v-cost,margin=v>0?pr/v*100:0;
+ $('customPrice').textContent=yen(v);$('customProfit').textContent=yen(pr);
+ $('customNote').textContent=price<=0?'販売価格を入力してください。':(pct>maxDiscount?'⚠ 最低粗利率を下回る値下げです（粗利率 '+margin.toFixed(1)+'%）。':'設定した最低粗利率の範囲内です（粗利率 '+margin.toFixed(1)+'%）。');
+ $('customNote').style.color=pct>maxDiscount?'#c0392b':'#64748b';
+}
+['cost','price','stock','daily','days','margin'].forEach(id=>$(id).addEventListener('input',calculate));
+$('custom').addEventListener('input',()=>{const c=num('cost'),p=num('price'),m=num('margin')/100,max=p>0?Math.max(0,Math.min(100,(1-(c/(1-m))/p)*100)):0;updateCustom(c,p,max);});
+$('recalc').addEventListener('click',calculate);
+$('reset').addEventListener('click',()=>{Object.entries(initial).forEach(([k,v])=>$(k).value=v);calculate();});
+calculate();
+</script>
+</body>
+</html>
