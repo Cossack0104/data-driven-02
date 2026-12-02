@@ -124,7 +124,7 @@ function calculate(){
  $('scenarios').innerHTML=levels.map(p=>{const actualP=Math.min(p,maxDiscount),v=price*(1-actualP/100),pr=v-cost;return '<div class="scenario"><small>'+p+'%値下げ</small><b>'+yen(v)+'</b><small>粗利益 '+yen(pr)+'</small></div>';}).join('');
  updateCustom(cost,price,maxDiscount);
 }
-function updateCustom(cost=num('cost'),price=num('price),maxDiscount=0){
+function updateCustom(cost=num('cost'),price=num('price'),maxDiscount=0){
  const pct=num('custom');$('customOut').textContent=pct+'%';
  const v=price>0?price*(1-pct/100):0,pr=v-cost,margin=v>0?pr/v*100:0;
  $('customPrice').textContent=yen(v);$('customProfit').textContent=yen(pr);
