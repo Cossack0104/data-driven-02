@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b55">
+<title>ファミリースキー場ナビ｜家族にぴったりのゲレンデ探し</title>
+<style>
+:root{--navy:#123b55;--blue:#197b9c;--ice:#eaf5f8;--ink:#193344;--muted:#647987;--line:#dce8ed;--orange:#f29b38;--green:#277b66}
+*{box-sizing:border-box}body{margin:0;background:#f4f8fa;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;line-height:1.6}
+header{background:linear-gradient(125deg,#10344d,#176e8b);color:white;padding:28px 18px 34px}
+.wrap{max-width:1080px;margin:auto}header .eyebrow{font-size:12px;letter-spacing:.15em;color:#bce6f0;font-weight:700}h1{font-size:clamp(26px,5vw,40px);line-height:1.25;margin:8px 0}header p{margin:8px 0 0;color:#e1f1f5;font-size:14px}
+main{max-width:1080px;margin:-16px auto 40px;padding:0 16px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 24px #16384b0d}
+h2{font-size:18px;margin:0 0 16px}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.field label,.field .label{display:block;font-size:13px;font-weight:750;margin-bottom:7px}.field select,.field input[type=number]{width:100%;border:1px solid #cbdbe2;border-radius:10px;padding:11px;background:white;color:var(--ink);font:inherit}
+.range-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}.range-head strong{color:var(--blue);font-size:18px}input[type=range]{width:100%;accent-color:var(--blue);margin:12px 0}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:7px 10px;border-radius:9px;font-size:13px;font-weight:500;margin:0}.checks input{accent-color:var(--blue)}
+.actions{display:flex;gap:10px;margin-top:20px}.btn{border:0;border-radius:11px;padding:12px 18px;font:inherit;font-weight:750;cursor:pointer}.primary{background:var(--blue);color:white;flex:1}.secondary{background:#edf3f5;color:var(--ink)}.summary{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px;gap:12px}.summary h2{margin:0}.count{font-size:13px;color:var(--muted)}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.resort{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;display:flex;flex-direction:column;gap:11px}.resort-top{display:flex;justify-content:space-between;gap:8px}.resort h3{font-size:18px;margin:0}.area{font-size:12px;color:var(--muted)}.tag{background:#eaf5f8;color:#17627c;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:750;white-space:nowrap;height:max-content}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.metric{background:#f4f8fa;padding:9px;border-radius:10px}.metric small{display:block;color:var(--muted);font-size:10px}.metric b{font-size:15px}.detail{font-size:13px;margin:0;color:#405967}.detail strong{color:var(--ink)}.good{color:var(--green);font-weight:750}.note{font-size:11px;color:var(--muted);margin:16px 2px}.empty{grid-column:1/-1;background:white;padding:30px;text-align:center;border-radius:14px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:650px){header{padding:24px 18px 30px}.filters,.results{grid-template-columns:1fr}.panel{padding:16px}.metrics{gap:5px}.metric{padding:8px}.metric b{font-size:14px}.actions .btn{padding:12px 10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">FAMILY SNOW TRIP PLANNER</div><h1>家族にぴったりの<br>スキー場を見つけよう。</h1><p>子どもの年齢やスクール、リフト券、ランチまで。家族目線でゲレンデを比較。</p></div></header>
+<main>
+<section class="panel" aria-labelledby="filterTitle">
+<h2 id="filterTitle">お出かけ条件を入力</h2>
+<div class="filters">
+<div class="field"><label for="origin">出発エリア</label><select id="origin"><option value="tokyo">東京（新宿周辺）</option><option value="yokohama">横浜</option><option value="saitama">さいたま</option></select></div>
+<div class="field"><label for="age">一緒に行く子どもの年齢</label><select id="age"><option value="2">未就学児（2〜5歳）</option><option value="6" selected>小学校低学年（6〜8歳）</option><option value="9">小学校高学年（9〜12歳）</option><option value="13">中学生以上（13歳〜）</option></select></div>
+<div class="field"><div class="range-head"><label for="drive">車での移動時間（片道）</label><strong><span id="driveVal">180</span>分以内</strong></div><input id="drive" type="range" min="60" max="300" step="15" value="180"></div>
+<div class="field"><label for="class">スクールで重視するクラス</label><select id="class"><option value="any">こだわらない</option><option value="kids">キッズ・幼児クラス</option><option value="beginner">初心者クラス</option><option value="junior">ジュニアクラス</option></select></div>
+<div class="field"><div class="range-head"><label for="budget">大人リフト券の予算目安</label><strong><span id="budgetVal">7,000</span>円以下</strong></div><input id="budget" type="range" min="3000" max="10000" step="500" value="7000"></div>
+<div class="field"><span class="label">ランチ・施設の希望</span><div class="checks"><label><input type="checkbox" value="kidsmenu" class="food">キッズメニュー</label><label><input type="checkbox" value="foodcourt" class="food">フードコート</label><label><input type="checkbox" value="indoor" class="food">屋内休憩スペース</label></div></div>
+</div>
+<div class="actions"><button class="btn primary" id="search">この条件でスキー場を探す</button><button class="btn secondary" id="reset">リセット</button></div>
+</section>
+<div class="summary"><h2>おすすめのスキー場</h2><span class="count" id="count" aria-live="polite">6件を表示中</span></div>
+<section class="results" id="results" aria-live="polite"></section>
+<p class="note">※掲載内容は候補選び用の参考データです。所要時間・料金・スクールの開講クラス・レストラン営業は、道路状況やシーズン、曜日で変わります。お出かけ前に必ず各スキー場の公式サイトで最新情報をご確認ください。所要時間・料金は検索用の概算値です。</p>
+</main>
+<footer>FAMILY SNOW TRIP PLANNER</footer>
+<script>
+const resorts=[
+{name:"富士見パノラマリゾート",area:"長野県・富士見町",times:{tokyo:150,yokohama:175,saitama:165},ticket:6000,ages:[2,6,9,13],classes:["kids","beginner","junior"],classText:"キッズ・ジュニア・初心者向け（要開講確認）",food:["kidsmenu","foodcourt","indoor"],foodText:"レストラン・キッズ向けメニューあり（要確認）",tag:"初心者・ファミリー",memo:"晴天率の高さと、ファミリーで楽しみやすいゲレンデが魅力。"},
+{name:"軽井沢プリンスホテルスキー場",area:"長野県・軽井沢町",times:{tokyo:155,yokohama:180,saitama:145},ticket:9000,ages:[2,6,9,13],classes:["kids","beginner","junior"],classText:"キッズ・ジュニア・初心者向け（要開講確認）",food:["kidsmenu","foodcourt","indoor"],foodText:"レストラン・フードコート系施設あり（要確認）",tag:"アクセス・施設重視",memo:"駅や商業施設からのアクセスも含めて計画しやすい。"},
+{name:"佐久スキーガーデン パラダ",area:"長野県・佐久市",times:{tokyo:145,yokohama:170,saitama:135},ticket:5500,ages:[2,6,9],classes:["kids","beginner","junior"],classText:"キッズ・ジュニア・初心者向け（要開講確認）",food:["kidsmenu","foodcourt","indoor"],foodText:"キッズ向け飲食・屋内施設あり（要確認）",tag:"子連れ設備",memo:"高速道路からアクセスしやすく、雪遊びデビューにも候補。"},
+{name:"たんばらスキーパーク",area:"群馬県・沼田市",times:{tokyo:165,yokohama:190,saitama:145},ticket:6000,ages:[2,6,9,13],classes:["kids","beginner","junior"],classText:"キッズ・ジュニア・初心者向け（要開講確認）",food:["kidsmenu","foodcourt","indoor"],foodText:"複数の飲食・休憩施設（要確認）",tag:"ファミリー向け",memo:"緩やかな斜面を探しているファミリーの候補に。"},
+{name:"ハンターマウンテン塩原",area:"栃木県・那須塩原市",times:{tokyo:175,yokohama:205,saitama:155},ticket:6500,ages:[2,6,9,13],classes:["kids","beginner","junior"],classText:"キッズ・ジュニア・初心者向け（要開講確認）",food:["kidsmenu","foodcourt","indoor"],foodText:"ゲレンデ内レストラン・休憩施設（要確認）",tag:"コースの選択肢",memo:"レベルに合わせてコースを選びたい家族に。"},
+{name:"スノーパーク イエティ",area:"静岡県・裾野市",times:{tokyo:125,yokohama:100,saitama:155},ticket:5000,ages:[2,6,9],classes:["kids","beginner"],classText:"キッズ・初心者向け（要開講確認）",food:["kidsmenu","foodcourt","indoor"],foodText:"レストラン・休憩スペース（要確認）",tag:"首都圏から近め",memo:"移動時間を抑えて日帰りで楽しみたいときの候補。"}
+];
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("ja-JP");
+$("drive").addEventListener("input",()=>$("driveVal").textContent=$("drive").value);
+$("budget").addEventListener("input",()=>$("budgetVal").textContent=fmt(Number($("budget").value)));
+function render(){
+const origin=$("origin").value,age=Number($("age").value),drive=Number($("drive").value),budget=Number($("budget").value),cls=$("class").value,foods=[...document.querySelectorAll(".food:checked")].map(x=>x.value);
+const found=resorts.filter(r=>r.times[origin]<=drive&&r.ticket<=budget&&r.ages.includes(age)&&(cls==="any"||r.classes.includes(cls))&&foods.every(f=>r.food.includes(f))).sort((a,b)=>a.times[origin]-b.times[origin]);
+$("count").textContent=found.length+"件を表示中";
+$("results").innerHTML=found.length?found.map(r=>'<article class="resort"><div class="resort-top"><div><h3>'+r.name+'</h3><div class="area">'+r.area+'</div></div><span class="tag">'+r.tag+'</span></div><div class="metrics"><div class="metric"><small>車での目安</small><b>'+r.times[origin]+'分</b></div><div class="metric"><small>大人1日券目安</small><b>'+fmt(r.ticket)+'円</b></div><div class="metric"><small>子ども年齢</small><b>対象目安</b></div></div><p class="detail"><strong>スクール：</strong>'+r.classText+'</p><p class="detail"><strong>食事・休憩：</strong>'+r.foodText+'</p><p class="detail">'+r.memo+'</p><div class="good">✓ 入力条件に合致</div></article>').join(""):'<div class="empty">条件に合うスキー場が見つかりませんでした。<br>移動時間や予算を広げて、もう一度検索してみてください。</div>';
+}
+$("search").addEventListener("click",render);
+$("reset").addEventListener("click",()=>{$("origin").value="tokyo";$("age").value="6";$("drive").value=180;$("driveVal").textContent="180";$("class").value="any";$("budget").value=7000;$("budgetVal").textContent="7,000";document.querySelectorAll(".food").forEach(x=>x.checked=false);render()});
+render();
+</script>
+</body>
+</html>
